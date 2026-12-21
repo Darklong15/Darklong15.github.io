@@ -1,25 +1,117 @@
 ---
-import '../styles/global.css';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { credentials, profile, stack } from '../data/profile';
+import { featuredProject } from '../data/projects';
+import { getPublicRepositories } from '../lib/github';
 
-const description = 'Portafolio técnico de Eriberto Orozco (@Darklong15), un espacio para presentar sus proyectos técnicos.';
+const { repositories, source } = await getPublicRepositories();
+const dateFormat = new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium', timeZone: 'UTC' });
+const title = `${profile.name} | Portafolio técnico`;
+const description = `Portafolio técnico de ${profile.name} (@${profile.username}). ${profile.focus}.`;
 ---
 
-<!doctype html>
-<html lang="es">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content={description} />
-    <title>Eriberto Orozco | Portafolio técnico</title>
-  </head>
-  <body>
-    <main>
-      <header class="intro">
-        <p class="label">Portafolio técnico</p>
-        <h1>Eriberto Orozco</h1>
-        <p class="handle">@Darklong15</p>
-        <p class="description">Un espacio para presentar mis proyectos técnicos.</p>
-      </header>
-    </main>
-  </body>
-</html>
+<BaseLayout title={title} description={description}>
+  <section class="shell hero" id="inicio" aria-labelledby="inicio-titulo">
+    <div>
+      <p class="hero__handle">@{profile.username}</p>
+      <h1 id="inicio-titulo">{profile.name}</h1>
+      <p class="hero__focus">{profile.focus}</p>
+      <ul class="link-list">
+        {Object.values(profile.links).map(({ label, url }) => (
+          <li><a class="button" href={url}>{label} <span aria-hidden="true">↗</span></a></li>
+        ))}
+      </ul>
+    </div>
+    <dl class="hero__details">
+      <div>
+        <dt>Ubicación</dt>
+        <dd>{profile.location}</dd>
+      </div>
+      <div>
+        <dt>Estado</dt>
+        <dd class="status">{profile.status}</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="shell section" id="proyectos" aria-labelledby="proyectos-titulo">
+    <h2 id="proyectos-titulo">Proyectos</h2>
+    <article class="featured panel" aria-labelledby="destacado-titulo">
+      <div class="featured__header">
+        <div>
+          <p class="eyebrow">Proyecto destacado</p>
+          <div class="featured__title">
+            <h3 id="destacado-titulo">{featuredProject.name}</h3>
+            <span class="tag">{featuredProject.version}</span>
+          </div>
+          <p class="muted">{featuredProject.description}</p>
+          <p class="featured__license">Licencia {featuredProject.license}</p>
+        </div>
+        <a class="button button--primary" href={featuredProject.url}>
+          Ver repositorio <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <ul class="metrics" aria-label="Proyecto en cifras">
+        {featuredProject.metrics.map(({ value, label }) => (
+          <li><strong>{value}</strong><span>{label}</span></li>
+        ))}
+      </ul>
+      <dl class="features">
+        {featuredProject.features.map(({ name, detail }) => (
+          <div><dt>{name}</dt><dd>{detail}</dd></div>
+        ))}
+      </dl>
+    </article>
+
+    <div class="section-heading">
+      <h3>Repositorios públicos</h3>
+      <p>{source === 'github' ? 'Actualizados al compilar' : 'Selección de repositorios'}</p>
+    </div>
+    <ul class="card-grid repo-list">
+      {repositories.map((repo) => (
+        <li class="panel repo-card">
+          <h4><a href={repo.url}>{repo.name} <span aria-hidden="true">↗</span></a></h4>
+          {repo.description && <p>{repo.description}</p>}
+          {(repo.language || repo.updatedAt) && (
+            <div class="repo-card__meta">
+              {repo.language && <span>{repo.language}</span>}
+              {repo.updatedAt && (
+                <span>Último push <time datetime={repo.updatedAt}>{dateFormat.format(new Date(repo.updatedAt))}</time></span>
+              )}
+            </div>
+          )}
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="shell section" id="stack" aria-labelledby="stack-titulo">
+    <h2 id="stack-titulo">Stack técnico</h2>
+    <div class="card-grid">
+      {stack.map(({ name, topics }) => (
+        <article class="panel stack-card">
+          <h3>{name}</h3>
+          <ul class="tags">
+            {topics.map((topic) => <li class="tag">{topic}</li>)}
+          </ul>
+        </article>
+      ))}
+    </div>
+    <div class="section-heading">
+      <h3>Formación y credenciales</h3>
+    </div>
+    <dl class="card-grid">
+      {credentials.map(({ name, issuer }) => (
+        <div class="panel credential"><dt>{name}</dt><dd>{issuer}</dd></div>
+      ))}
+    </dl>
+  </section>
+
+  <section class="shell section section--last" id="bitacora" aria-labelledby="bitacora-titulo">
+    <h2 id="bitacora-titulo">Bitácora</h2>
+    <div class="panel log">
+      <p class="status">Primera publicación en preparación</p>
+      <p class="muted">Notas técnicas sobre el uso cotidiano de los proyectos y los cambios que surjan de esa experiencia.</p>
+    </div>
+  </section>
+</BaseLayout>
