@@ -1,0 +1,15 @@
+:root {
+  color-scheme: dark;
+  --background: #0F172A;
+  --surface: #1E293B;
+  --primary: #38BDF8;
+  --secondary: #10B981;
+  --text: #F8FAFC;
+  --muted: #94A3B8;
+  --border: #334155;
+  --sans: system-ui, sans-serif;
+  --mono: ui-monospace, Consolas, monospace;
+  --content-width: 70rem;
+  --gutter: clamp(1rem, 5vw, 3rem);
+  --radius: 0.5rem;
+}
