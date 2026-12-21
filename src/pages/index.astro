@@ -42,10 +42,12 @@ const description = `Portafolio técnico de ${profile.name} (@${profile.username
           <p class="eyebrow">Proyecto destacado</p>
           <div class="featured__title">
             <h3 id="destacado-titulo">{featuredProject.name}</h3>
-            <span class="tag">{featuredProject.version}</span>
+            <a class="tag" data-latest-release href={`${featuredProject.url}/releases/tag/${featuredProject.version}`}>
+              Última release <span data-release-tag>{featuredProject.version}</span>
+            </a>
           </div>
           <p class="muted">{featuredProject.description}</p>
-          <p class="featured__license">Licencia {featuredProject.license}</p>
+          <p class="featured__license">Licencia {featuredProject.license} · Cifras de {featuredProject.version}</p>
         </div>
         <a class="button button--primary" href={featuredProject.url}>
           Ver repositorio <span aria-hidden="true">↗</span>
@@ -115,3 +117,7 @@ const description = `Portafolio técnico de ${profile.name} (@${profile.username
     </div>
   </section>
 </BaseLayout>
+
+<script>
+  import '../lib/latest-release';
+</script>

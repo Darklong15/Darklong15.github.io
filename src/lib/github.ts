@@ -10,6 +10,7 @@ const endpoint = new URL(`https://api.github.com/users/${profile.username}/repos
 endpoint.search = new URLSearchParams({ type: 'owner', sort: 'updated', per_page: '100' }).toString();
 
 const fallbackByName = new Map(fallbackRepositories.map((repo) => [repo.name.toLowerCase(), repo]));
+const excludedNames = new Set([profile.username.toLowerCase(), 'p8-omni-core-techboutique']);
 const practiceName = /(?:^|[-_.])(?:curso|ejercicios?|practice|pr[aá]cticas?|tutorial)(?:$|[-_.])/i;
 const languageName = /^[a-z][a-z0-9 +#./-]{0,29}$/i;
 
@@ -20,10 +21,11 @@ function readRepository(value: unknown): Repository | undefined {
   if (repo.private !== false || repo.visibility !== 'public' || repo.fork !== false) return;
   if (typeof repo.name !== 'string' || !/^[a-z0-9._-]{1,100}$/i.test(repo.name)) return;
 
-  const curated = fallbackByName.get(repo.name.toLowerCase());
-  if (!curated && (repo.name.toLowerCase() === profile.username.toLowerCase() || practiceName.test(repo.name))) {
-    return;
-  }
+  const name = repo.name.toLowerCase();
+  if (excludedNames.has(name) || name.startsWith('practica')) return;
+
+  const curated = fallbackByName.get(name);
+  if (!curated && practiceName.test(repo.name)) return;
 
   const url = `https://github.com/${profile.username}/${repo.name}` as const;
   if (typeof repo.html_url !== 'string' || repo.html_url.toLowerCase() !== url.toLowerCase()) return;
