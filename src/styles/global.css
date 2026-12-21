@@ -410,7 +410,7 @@ a:hover {
   color: var(--primary);
 }
 
-.log p + p {
+.log h3 + p {
   margin-block-start: 0.35rem;
 }
 

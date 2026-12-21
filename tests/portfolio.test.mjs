@@ -38,6 +38,19 @@ test('el HTML entrega la ficha estática y los repositorios curados en orden', (
   assert.deepEqual(names, ['ia-personal', 'Darklong15.github.io']);
 });
 
+test('la portada enlaza la entrada de bitácora generada', async () => {
+  const log = html.match(/<section\b[^>]*\bid="bitacora"[^>]*>.*?<\/section>/s)?.[0];
+  assert.ok(log);
+  const link = log.match(/<a\b[^>]*\bhref="(\/bitacora\/dogfooding-ia-personal-v0-4-0\/)"/);
+  assert.ok(link, 'La sección de bitácora debe enlazar la primera entrada');
+
+  const entry = await readFile(new URL(`.${link[1]}index.html`, index), 'utf8');
+  assert.match(entry, /<h1\b[^>]*>Construyendo mi portafolio con ia-personal v0\.4\.0 — Notas de dogfooding<\/h1>/);
+  assert.match(entry, /<code[^>]*>\[REDACTED\]<\/code>/);
+  assert.match(entry, /<h2\b[^>]*>Resultado del MVP<\/h2>/);
+  assert.match(entry, /href="\/#bitacora"[^>]*>← Volver a la bitácora<\/a>/);
+});
+
 test('el filtro descarta las prácticas con o sin separador, el perfil y P8', async (t) => {
   const moduleUrl = new URL('../src/lib/github.ts', import.meta.url);
   const hooks = registerHooks({
