@@ -1,4 +1,5 @@
 ---
+import PortfolioAssistant from '../components/PortfolioAssistant.astro';
 import { profile } from '../data/profile';
 import '../styles/global.css';
 
@@ -24,7 +25,7 @@ const navigation = [
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#0F172A" />
+    <meta name="theme-color" content="#090d16" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href={canonical} />
     <meta property="og:type" content="website" />
@@ -38,8 +39,8 @@ const navigation = [
     <header class="site-header">
       <div class="shell site-header__inner">
         <a class="site-brand" href="/#inicio" aria-label={`Inicio · @${profile.username}`}>
-          <span aria-hidden="true">&gt;_</span>
-          @{profile.username}
+          <span aria-hidden="true">EO</span>
+          {profile.name}
         </a>
         <nav aria-label="Navegación principal">
           <ul class="site-nav">
@@ -50,15 +51,22 @@ const navigation = [
     </header>
     <main id="contenido" tabindex="-1">
       <slot />
+      <div class="shell">
+        <PortfolioAssistant />
+      </div>
     </main>
     <footer class="site-footer" id="contacto" aria-labelledby="contacto-titulo">
       <div class="shell site-footer__inner">
         <div>
-          <h2 id="contacto-titulo">Contacto</h2>
-          <p>{profile.name} · @{profile.username}</p>
+          <p class="eyebrow">Contacto</p>
+          <h2 id="contacto-titulo">Hablemos de tu proyecto.</h2>
+          <p>{profile.name} · {profile.location}</p>
+          <p class="status">{profile.status}</p>
         </div>
         <ul class="link-list">
-          {Object.values(profile.links).map(({ label, url }) => <li><a href={url}>{label}</a></li>)}
+          {Object.values(profile.links).map(({ label, url }) => (
+            <li><a class="button" href={url}>{label} <span aria-hidden="true">↗</span></a></li>
+          ))}
         </ul>
       </div>
     </footer>

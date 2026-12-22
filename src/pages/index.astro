@@ -2,13 +2,15 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HeroTerminal from '../components/HeroTerminal.astro';
 import IaPersonalShowcaseSvg from '../components/IaPersonalShowcaseSvg.astro';
+import ProjectStage from '../components/ProjectStage.astro';
+import TrokoSimulator from '../components/TrokoSimulator.astro';
 import { credentials, profile, stack } from '../data/profile';
 import { featuredProject } from '../data/projects';
 import { getPublicRepositories } from '../lib/github';
 
 const { repositories, source } = await getPublicRepositories();
 const dateFormat = new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium', timeZone: 'UTC' });
-const title = `${profile.name} | Portafolio técnico`;
+const title = `${profile.name} | IA local-first y desarrollo full-stack`;
 const description = `Portafolio técnico de ${profile.name} (@${profile.username}). ${profile.focus}`;
 const featureIcons = {
   'chat-ui': 'M4 5h16v11H9l-5 4zM8 9h8m-8 3h5',
@@ -19,36 +21,33 @@ const featureIcons = {
 ---
 
 <BaseLayout title={title} description={description}>
-  <section class="shell hero" id="inicio" aria-labelledby="inicio-titulo">
-    <div>
-      <p class="hero__handle">@{profile.username}</p>
-      <h1 id="inicio-titulo">{profile.name}</h1>
-      <p class="hero__focus">{profile.focus}</p>
-      <ul class="link-list">
-        <li><a class="button button--primary" href="#destacado">Ver ia-personal <span aria-hidden="true">↓</span></a></li>
-        {Object.values(profile.links).map(({ label, url }) => (
-          <li><a class="button" href={url}>{label} <span aria-hidden="true">↗</span></a></li>
-        ))}
-      </ul>
-      <dl class="hero__details">
-        <div>
-          <dt>Ubicación</dt>
-          <dd>{profile.location}</dd>
+  <section class="hero" id="inicio" aria-labelledby="inicio-titulo">
+    <div class="shell hero__inner">
+      <div class="hero__copy">
+        <p class="eyebrow hero__identity"><span></span> {profile.name} · {profile.location}</p>
+        <h1 id="inicio-titulo">IA que corre<br /> <em>en tu equipo.</em></h1>
+        <p class="hero__focus">{profile.focus}</p>
+        <div class="hero__actions">
+          <a class="button button--primary" href="#demo">Explorar ia-personal <span aria-hidden="true">↓</span></a>
+          <a class="button" href={profile.links.github.url}>GitHub <span aria-hidden="true">↗</span></a>
         </div>
-        <div>
-          <dt>Estado</dt>
-          <dd class="status">{profile.status}</dd>
-        </div>
-      </dl>
+      </div>
+      <ProjectStage />
     </div>
-    <HeroTerminal />
   </section>
 
   <section class="shell section" id="proyectos" aria-labelledby="proyectos-titulo">
-    <h2 id="proyectos-titulo">Proyectos</h2>
+    <header class="section-intro">
+      <div>
+        <p class="eyebrow">Trabajo seleccionado</p>
+        <h2 id="proyectos-titulo">Proyectos</h2>
+      </div>
+      <a class="text-link" href={`${profile.links.github.url}?tab=repositories`}>Ver repositorios en GitHub <span aria-hidden="true">↗</span></a>
+    </header>
     <article class="featured panel" id="destacado" aria-labelledby="destacado-titulo">
       <div class="featured__header">
         <div>
+          <p class="eyebrow">IA aplicada <span aria-hidden="true">/</span> Python</p>
           <div class="featured__title">
             <h3 id="destacado-titulo">{featuredProject.name}</h3>
             <a class="tag" data-latest-release href={`${featuredProject.url}/releases/tag/${featuredProject.version}`}>
@@ -57,13 +56,36 @@ const featureIcons = {
           </div>
           <p class="muted">{featuredProject.description}</p>
           <p class="featured__license">Licencia {featuredProject.license} · Cifras de {featuredProject.version}</p>
+          <div class="featured__actions">
+            <a class="button" href={featuredProject.url}>Ver código <span aria-hidden="true">↗</span></a>
+          </div>
         </div>
-        <a class="button" href={featuredProject.url}>
-          Ver repositorio <span aria-hidden="true">↗</span>
-        </a>
       </div>
-      <div class="featured__bento">
-        <div class="featured__visual"><IaPersonalShowcaseSvg /></div>
+      <section class="feature-story feature-story--personality" id="vistas" aria-labelledby="vistas-titulo">
+        <div>
+          <p class="eyebrow">Personalidad y enfoque</p>
+          <h4 id="vistas-titulo">Un asistente con cara propia.</h4>
+          <p>Explora el prototipo de pantalla de 240 × 240. Cambia su expresión, inicia un Pomodoro, marca pendientes o revisa las vistas de hábitos y recordatorios.</p>
+        </div>
+        <TrokoSimulator />
+      </section>
+      <section class="feature-story feature-story--privacy" aria-labelledby="privacidad-titulo">
+        <div>
+          <p class="eyebrow">Arquitectura local-first</p>
+          <h4 id="privacidad-titulo">Tu workspace vive en tu equipo.</h4>
+          <ul class="privacy-list">
+            <li>Consola offline en <code>127.0.0.1</code> y almacenamiento local en SQLite.</li>
+            <li>API interna con validación fail-closed, firmas HMAC-SHA-256 y protección contra reenvíos.</li>
+            <li>Voz local en RAM al pulsar para hablar.</li>
+          </ul>
+        </div>
+        <IaPersonalShowcaseSvg />
+        <ul class="metrics" aria-label="Proyecto en cifras">
+          {featuredProject.metrics.map(({ value, label }) => (
+            <li><strong>{value}</strong><span>{label}</span></li>
+          ))}
+        </ul>
+      </section>
         <dl class="features">
           {featuredProject.features.map(({ name, detail }) => (
             <div>
@@ -78,29 +100,25 @@ const featureIcons = {
             </div>
           ))}
         </dl>
-      </div>
-      <ul class="metrics" aria-label="Proyecto en cifras">
-        {featuredProject.metrics.map(({ value, label }) => (
-          <li><strong>{value}</strong><span>{label}</span></li>
-        ))}
-      </ul>
+      <details class="featured__terminal">
+        <summary>Explorar la terminal de ia-personal</summary>
+        <HeroTerminal />
+      </details>
     </article>
 
     <div class="section-heading">
       <h3>Repositorios públicos</h3>
-      <p>{source === 'github' ? 'Actualizados al compilar' : 'Selección de repositorios'}</p>
+      {source === 'github' && <p>Actualizados al compilar</p>}
     </div>
     <ul class="card-grid repo-list">
       {repositories.map((repo) => (
         <li class="panel repo-card">
+          <span class="eyebrow repo-card__language">{repo.language ?? 'Código'}</span>
           <h4><a href={repo.url}>{repo.name} <span aria-hidden="true">↗</span></a></h4>
           {repo.description && <p>{repo.description}</p>}
-          {(repo.language || repo.updatedAt) && (
+          {repo.updatedAt && (
             <div class="repo-card__meta">
-              {repo.language && <span>{repo.language}</span>}
-              {repo.updatedAt && (
-                <span>Último push <time datetime={repo.updatedAt}>{dateFormat.format(new Date(repo.updatedAt))}</time></span>
-              )}
+              <span>Último push <time datetime={repo.updatedAt}>{dateFormat.format(new Date(repo.updatedAt))}</time></span>
             </div>
           )}
         </li>
@@ -110,7 +128,7 @@ const featureIcons = {
 
   <section class="shell section" id="stack" aria-labelledby="stack-titulo">
     <h2 id="stack-titulo">Stack técnico</h2>
-    <div class="card-grid">
+    <div class="card-grid stack-grid">
       {stack.map(({ name, topics }) => (
         <article class="panel stack-card">
           <h3>{name}</h3>
@@ -130,9 +148,10 @@ const featureIcons = {
     </dl>
   </section>
 
-  <section class="shell section section--last" id="bitacora" aria-labelledby="bitacora-titulo">
+  <section class="shell section" id="bitacora" aria-labelledby="bitacora-titulo">
     <h2 id="bitacora-titulo">Bitácora</h2>
     <article class="panel log">
+      <p class="eyebrow">Construcción en público</p>
       <h3>
         <a href="/bitacora/dogfooding-ia-personal-v0-4-0/">Construyendo mi portafolio con ia-personal v0.4.0 — Notas de dogfooding</a>
       </h3>

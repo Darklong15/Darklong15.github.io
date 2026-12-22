@@ -1,15 +1,16 @@
 :root {
   color-scheme: dark;
-  --background: #0F172A;
-  --surface: #1E293B;
-  --primary: #38BDF8;
-  --secondary: #10B981;
-  --text: #F8FAFC;
-  --muted: #94A3B8;
-  --border: #334155;
-  --sans: system-ui, sans-serif;
+  --background: #090d16;
+  --surface: #0f172a;
+  --primary: #38bdf8;
+  --secondary: #45d9aa;
+  --text: #f4f7ff;
+  --on-primary: #090d16;
+  --muted: #a6b5ca;
+  --border: #29374e;
+  --sans: 'Aptos', 'Segoe UI', system-ui, sans-serif;
   --mono: ui-monospace, Consolas, monospace;
-  --content-width: 70rem;
-  --gutter: clamp(1rem, 5vw, 3rem);
-  --radius: 0.5rem;
+  --content-width: 74rem;
+  --gutter: clamp(1.1rem, 5vw, 4rem);
+  --radius: 1.05rem;
 }

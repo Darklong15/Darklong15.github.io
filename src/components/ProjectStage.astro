@@ -1,0 +1,213 @@
+---
+import { featuredProject } from '../data/projects';
+
+const scenes = [
+  { id: 'doctor', label: 'doctor', status: 'Diagnóstico correcto', title: 'Todo listo para trabajar.', detail: 'Python 3.11+ · 0 dependencias externas en el núcleo · 368 pruebas.', note: '127.0.0.1 · auditoría disponible' },
+  { id: 'guard', label: 'Bloqueo en main', status: 'Bloqueado', title: 'La rama main está protegida.', detail: 'La operación se detiene antes de aplicar cambios y deja un evento en el registro de auditoría.', note: 'Fail-closed · rama protegida' },
+  { id: 'astro', label: 'Ordena mi proyecto Astro', status: 'Plan de ejemplo', title: 'Tres pasos para ordenar el proyecto.', detail: 'Revisar rutas y componentes, agrupar estilos compartidos y verificar la compilación.', note: 'Workspace · portfolio-web' },
+  { id: 'brief', label: 'Brief del día', status: 'Contexto recuperado', title: 'Retoma desde el último paso.', detail: 'Proyecto activo: este portafolio. Siguiente paso: probar las vistas de Troko antes de publicar.', note: 'Brief · portfolio-web' },
+  { id: 'focus', label: 'Modo enfoque 25 min', status: 'Sesión preparada', title: '25 minutos para una tarea.', detail: 'Elige un pendiente y abre la vista Pomodoro para iniciar el temporizador.', note: 'Pomodoro · 25:00' },
+];
+---
+
+<section class="stage" id="demo" data-project-stage aria-labelledby="project-stage-title">
+  <header class="stage__header">
+    <h2 id="project-stage-title"><span aria-hidden="true">⌘</span> {featuredProject.name}</h2>
+    <span class="stage__mode">Simulación interactiva</span>
+  </header>
+  <div class="stage__canvas">
+    <div class="stage__art" data-stage-art aria-hidden="true">
+      <img src="/images/ia-local.webp" alt="" width="1440" height="1080" fetchpriority="high" />
+      <div class="stage__face"><div class="stage__eyes"><i></i><i></i></div></div>
+    </div>
+    <div class="stage__outputs">
+      {scenes.map(({ id, status, title, detail, note }) => (
+        <div class="stage__output" id={`scene-panel-${id}`} role="tabpanel"
+          aria-labelledby={`scene-tab-${id}`} tabindex="0" hidden={id !== 'doctor'}>
+          <p class="stage__status"><span aria-hidden="true"></span>{status}</p>
+          <h3>{title}</h3>
+          <p>{detail}</p>
+          {id === 'focus'
+            ? <a class="stage__note" href="#vistas" data-stage-focus>Probar Pomodoro <span aria-hidden="true">↓</span></a>
+            : <p class="stage__note">{note}</p>}
+        </div>
+      ))}
+    </div>
+  </div>
+  <div class="stage__tabs" data-terminal-tabs role="tablist" aria-label="Comandos de la simulación" hidden>
+    {scenes.map(({ id, label }) => (
+      <button type="button" role="tab" id={`scene-tab-${id}`} aria-controls={`scene-panel-${id}`}
+        aria-selected={id === 'doctor'} tabindex={id === 'doctor' ? 0 : -1}>{label}</button>
+    ))}
+  </div>
+</section>
+
+<script>
+  import { mountHeroTerminal } from '../lib/hero-terminal';
+
+  const stage = document.querySelector<HTMLElement>('[data-project-stage]');
+  if (stage) {
+    mountHeroTerminal(stage);
+    stage.querySelector('[data-stage-focus]')?.addEventListener('click', () => {
+      document.querySelector<HTMLButtonElement>('#troko-tab-pomodoro')?.click();
+    });
+
+    const art = stage.querySelector<HTMLElement>('[data-stage-art]');
+    if (art && matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)').matches) {
+      art.addEventListener('pointermove', (event) => {
+        const bounds = art.getBoundingClientRect();
+        art.style.setProperty('--eyes-x', `${((event.clientX - bounds.left) / bounds.width - 0.5) * 20}px`);
+        art.style.setProperty('--eyes-y', `${((event.clientY - bounds.top) / bounds.height - 0.5) * 14}px`);
+      });
+      art.addEventListener('pointerleave', () => {
+        art.style.removeProperty('--eyes-x');
+        art.style.removeProperty('--eyes-y');
+      });
+    }
+  }
+</script>
+
+<style>
+  .stage {
+    overflow: hidden;
+    border: 1px solid #334155;
+    border-radius: 1.5rem;
+    background: #0e1524;
+    box-shadow: 0 2rem 6rem #0007;
+  }
+
+  .stage__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35rem 1rem;
+    padding: 1rem clamp(1rem, 3vw, 1.75rem);
+  }
+
+  .stage__header h2 { font: 600 0.92rem/1.4 var(--mono); }
+  .stage__header h2 span { color: var(--primary); margin-inline-end: 0.4rem; }
+  .stage__mode { color: var(--muted); font: 0.75rem var(--mono); }
+
+  .stage__canvas {
+    display: grid;
+    grid-template-areas: "art" "output";
+    border-block: 1px solid var(--border);
+    background: #101727;
+  }
+
+  .stage__art {
+    position: relative;
+    grid-area: art;
+    min-block-size: 13rem;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: #141e35;
+  }
+
+  .stage__art img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 55%;
+    filter: hue-rotate(-42deg) saturate(0.82);
+    opacity: 0.68;
+  }
+
+  .stage__art::after {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(0deg, #101727, transparent 38%);
+    content: '';
+    pointer-events: none;
+  }
+
+  .stage__face {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    inline-size: clamp(7rem, 15vw, 11rem);
+    aspect-ratio: 1.55;
+    border: 1px solid #6bc8ff85;
+    border-radius: 1.45rem;
+    background: linear-gradient(150deg, #1f3555, #0c1222 55%);
+    box-shadow: inset 0 0 1.5rem #466b9e55, 0 1.25rem 3rem #020817bd;
+  }
+
+  .stage__eyes {
+    display: flex;
+    gap: clamp(1rem, 3vw, 2rem);
+    transform: translate(var(--eyes-x, 0px), var(--eyes-y, 0px));
+  }
+
+  .stage__eyes i {
+    inline-size: clamp(0.75rem, 2vw, 1.22rem);
+    block-size: clamp(1.1rem, 2.6vw, 1.75rem);
+    border-radius: 34%;
+    background: #a4eeff;
+    box-shadow: 0 0 1.3rem #49dfffab;
+  }
+
+  .stage:has(#scene-tab-guard[aria-selected='true']) .stage__eyes i { background: #ffca93; transform: scaleY(.48); }
+  .stage:has(#scene-tab-astro[aria-selected='true']) .stage__eyes i:first-child { transform: translateY(-.3rem) scaleY(.65); }
+  .stage:has(#scene-tab-brief[aria-selected='true']) .stage__eyes i { background: #b5ffe1; border-radius: 50%; }
+  .stage:has(#scene-tab-focus[aria-selected='true']) .stage__eyes i { transform: scaleY(.24); }
+
+  .stage__outputs {
+    grid-area: output;
+    display: grid;
+    align-items: center;
+    min-inline-size: 0;
+    padding: clamp(1.2rem, 4vw, 3rem);
+  }
+
+  .stage__output > p { color: var(--muted); }
+  .stage__output .stage__status {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--secondary);
+    font: 0.76rem/1.4 var(--mono);
+  }
+
+  .stage__status span { inline-size: .45rem; block-size: .45rem; border-radius: 50%; background: currentColor; }
+  #scene-panel-guard .stage__status { color: #ffca93; }
+  .stage__output h3 { margin-block: .65rem; font-size: clamp(1.65rem, 4vw, 3.1rem); letter-spacing: -.05em; }
+  .stage__output .stage__note { display: block; margin-block-start: 1.1rem; color: var(--primary); font: 0.8rem/1.5 var(--mono); }
+
+  .stage__tabs:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .55rem;
+    padding: 1rem clamp(1rem, 3vw, 1.75rem);
+  }
+
+  .stage__tabs button {
+    min-block-size: 2.65rem;
+    padding: .4rem .85rem;
+    border: 1px solid #40506b;
+    border-radius: 6rem;
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+    font: 600 .84rem/1.25 var(--sans);
+    text-align: start;
+  }
+
+  .stage__tabs button:hover { border-color: var(--primary); }
+  .stage__tabs button[aria-selected='true'] { background: var(--primary); border-color: var(--primary); color: var(--background); }
+
+  @media (min-width: 47rem) {
+    .stage__canvas {
+      grid-template-areas: "output art";
+      grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+      min-block-size: 23rem;
+    }
+
+    .stage__art::after { background: linear-gradient(90deg, #101727, transparent 24%); }
+  }
+</style>
