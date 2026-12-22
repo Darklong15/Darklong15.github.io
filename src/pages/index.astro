@@ -1,5 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroTerminal from '../components/HeroTerminal.astro';
+import IaPersonalShowcaseSvg from '../components/IaPersonalShowcaseSvg.astro';
 import { credentials, profile, stack } from '../data/profile';
 import { featuredProject } from '../data/projects';
 import { getPublicRepositories } from '../lib/github';
@@ -7,7 +9,13 @@ import { getPublicRepositories } from '../lib/github';
 const { repositories, source } = await getPublicRepositories();
 const dateFormat = new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium', timeZone: 'UTC' });
 const title = `${profile.name} | Portafolio técnico`;
-const description = `Portafolio técnico de ${profile.name} (@${profile.username}). ${profile.focus}.`;
+const description = `Portafolio técnico de ${profile.name} (@${profile.username}). ${profile.focus}`;
+const featureIcons = {
+  'chat-ui': 'M4 5h16v11H9l-5 4zM8 9h8m-8 3h5',
+  'API interna': 'M12 3 5 6v5c0 4.5 3 7.5 7 10 4-2.5 7-5.5 7-10V6zM9 11l2 2 4-4',
+  'brief / rescue': 'M8 5h10v15H6V7zm1 4h6m-6 4h6m-6 4h4',
+  'Voz local': 'M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM5 10v1a7 7 0 0 0 14 0v-1m-7 8v3m-3 0h6',
+} satisfies Record<(typeof featuredProject.features)[number]['name'], string>;
 ---
 
 <BaseLayout title={title} description={description}>
@@ -17,29 +25,30 @@ const description = `Portafolio técnico de ${profile.name} (@${profile.username
       <h1 id="inicio-titulo">{profile.name}</h1>
       <p class="hero__focus">{profile.focus}</p>
       <ul class="link-list">
+        <li><a class="button button--primary" href="#destacado">Ver ia-personal <span aria-hidden="true">↓</span></a></li>
         {Object.values(profile.links).map(({ label, url }) => (
           <li><a class="button" href={url}>{label} <span aria-hidden="true">↗</span></a></li>
         ))}
       </ul>
+      <dl class="hero__details">
+        <div>
+          <dt>Ubicación</dt>
+          <dd>{profile.location}</dd>
+        </div>
+        <div>
+          <dt>Estado</dt>
+          <dd class="status">{profile.status}</dd>
+        </div>
+      </dl>
     </div>
-    <dl class="hero__details">
-      <div>
-        <dt>Ubicación</dt>
-        <dd>{profile.location}</dd>
-      </div>
-      <div>
-        <dt>Estado</dt>
-        <dd class="status">{profile.status}</dd>
-      </div>
-    </dl>
+    <HeroTerminal />
   </section>
 
   <section class="shell section" id="proyectos" aria-labelledby="proyectos-titulo">
     <h2 id="proyectos-titulo">Proyectos</h2>
-    <article class="featured panel" aria-labelledby="destacado-titulo">
+    <article class="featured panel" id="destacado" aria-labelledby="destacado-titulo">
       <div class="featured__header">
         <div>
-          <p class="eyebrow">Proyecto destacado</p>
           <div class="featured__title">
             <h3 id="destacado-titulo">{featuredProject.name}</h3>
             <a class="tag" data-latest-release href={`${featuredProject.url}/releases/tag/${featuredProject.version}`}>
@@ -49,20 +58,32 @@ const description = `Portafolio técnico de ${profile.name} (@${profile.username
           <p class="muted">{featuredProject.description}</p>
           <p class="featured__license">Licencia {featuredProject.license} · Cifras de {featuredProject.version}</p>
         </div>
-        <a class="button button--primary" href={featuredProject.url}>
+        <a class="button" href={featuredProject.url}>
           Ver repositorio <span aria-hidden="true">↗</span>
         </a>
+      </div>
+      <div class="featured__bento">
+        <div class="featured__visual"><IaPersonalShowcaseSvg /></div>
+        <dl class="features">
+          {featuredProject.features.map(({ name, detail }) => (
+            <div>
+              <dt>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d={featureIcons[name]} />
+                </svg>
+                {name}
+              </dt>
+              <dd>{detail}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
       <ul class="metrics" aria-label="Proyecto en cifras">
         {featuredProject.metrics.map(({ value, label }) => (
           <li><strong>{value}</strong><span>{label}</span></li>
         ))}
       </ul>
-      <dl class="features">
-        {featuredProject.features.map(({ name, detail }) => (
-          <div><dt>{name}</dt><dd>{detail}</dd></div>
-        ))}
-      </dl>
     </article>
 
     <div class="section-heading">

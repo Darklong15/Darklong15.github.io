@@ -1,0 +1,57 @@
+---
+import TrokoSimulator from './TrokoSimulator.astro';
+---
+
+<div class="showcase">
+  <TrokoSimulator />
+
+  <svg class="layers" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 256" role="img" aria-labelledby="troko-layers-title troko-layers-desc">
+    <title id="troko-layers-title">Arquitectura de ia-personal</title>
+    <desc id="troko-layers-desc">
+      Tres capas conectadas. chat-ui con Workspaces y Brief/Rescue, Fail-Closed Gate con
+      HMAC-SHA-256 y Anti-Replay, y SQLite FTS5 con voz PTT en RAM y 7 Agent Skills.
+    </desc>
+    <defs>
+      <marker id="troko-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+        <path d="m0 0 10 5-10 5z" fill="#38BDF8" />
+      </marker>
+    </defs>
+
+    <rect x="5" y="5" width="310" height="65" rx="8" fill="#1E293B" stroke="#334155" />
+    <text x="20" y="32" fill="#F8FAFC" font-size="16">chat-ui (127.0.0.1)</text>
+    <text x="20" y="53" fill="#94A3B8" font-size="14">Workspaces · Brief/Rescue</text>
+
+    <line x1="160" y1="73" x2="160" y2="89" stroke="#38BDF8" stroke-width="2" marker-end="url(#troko-arrow)" />
+
+    <rect x="5" y="95" width="310" height="65" rx="8" fill="#1E293B" stroke="#10B981" stroke-width="2" />
+    <text x="20" y="122" fill="#10B981" font-size="16">Fail-Closed Gate</text>
+    <text x="20" y="143" fill="#F8FAFC" font-size="14">HMAC-SHA-256 · Anti-Replay</text>
+
+    <line x1="160" y1="163" x2="160" y2="179" stroke="#38BDF8" stroke-width="2" marker-end="url(#troko-arrow)" />
+
+    <rect x="5" y="185" width="310" height="65" rx="8" fill="#1E293B" stroke="#334155" />
+    <text x="20" y="212" fill="#F8FAFC" font-size="16">SQLite FTS5</text>
+    <text x="20" y="233" fill="#94A3B8" font-size="14">RAM Voice PTT · 7 Agent Skills</text>
+  </svg>
+</div>
+
+<style>
+  .showcase {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 0.75rem;
+  }
+
+  .layers {
+    display: block;
+    flex: 1 1 14rem;
+    inline-size: 100%;
+    min-inline-size: 0;
+    max-inline-size: 22rem;
+    height: auto;
+    font-family: var(--mono);
+  }
+</style>

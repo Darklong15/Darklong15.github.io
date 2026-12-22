@@ -25,9 +25,9 @@ interface Credential {
 export const profile = {
   name: 'Eriberto Orozco',
   username: 'Darklong15',
-  focus: 'Ingeniería Full-Stack · IA Local-First · Infraestructura y Seguridad',
+  focus: 'Desarrollo aplicaciones full-stack con IA local-first e infraestructura segura.',
   location: 'Guadalajara, MX',
-  status: 'Portafolio en desarrollo',
+  status: 'Disponible para proyectos y colaboraciones',
   links: {
     github: { label: 'GitHub', url: 'https://github.com/Darklong15' },
     linkedin: {

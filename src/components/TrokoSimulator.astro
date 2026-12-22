@@ -1,0 +1,286 @@
+---
+const views = [
+  { id: 'face', label: 'Rostro' },
+  { id: 'pomodoro', label: 'Pomodoro' },
+  { id: 'today', label: 'Hoy' },
+  { id: 'habits', label: 'Hábitos' },
+  { id: 'reminders', label: 'Recordatorios' },
+];
+const states = ['idle', 'listening', 'thinking', 'speaking'];
+const tasks = ['Auditar build de Astro', 'Revisar pruebas CI', 'Probar vista Troko'];
+const habits = ['Tests en verde', 'Sin secretos en Git', 'Brief diario'];
+const reminders = [
+  { time: '18:00', label: 'Revisar PR' },
+  { time: '20:00', label: 'Respaldo local' },
+];
+---
+
+<section class="troko" data-troko data-view="face" data-state="speaking" aria-labelledby="troko-heading">
+  <header class="troko-header">
+    <h3 id="troko-heading">Troko 240×240</h3>
+    <span class="badge" data-troko-badge role="status">Rostro · speaking</span>
+  </header>
+
+  <div class="screen">
+    <div id="troko-panel-face" role="tabpanel" aria-labelledby="troko-tab-face" tabindex="0">
+      <svg class="face" viewBox="0 0 192 112" aria-hidden="true">
+        <g class="eyes">
+          <path class="idle" d="M30 49h42v10H30z M120 49h42v10h-42z" />
+          <path class="listening" d="M33 32h36v7h7v28h-7v7H33v-7h-7V39h7z M123 32h36v7h7v28h-7v7h-36v-7h-7V39h7z" />
+          <path class="thinking" d="M34 40h39v13H34z M124 50h39v13h-39z" />
+          <path class="speaking" d="M32 35h36v7h7v24h-7v7H32v-7h-7V42h7z M124 35h36v7h7v24h-7v7h-36v-7h-7V42h7z" />
+        </g>
+        <path class="mouth" d="M88 85h16" />
+      </svg>
+      <div data-troko-controls hidden>
+        <div class="controls states" role="group" aria-label="Estado del rostro">
+          {states.map((state) => (
+            <button type="button" data-troko-state={state} aria-pressed={state === 'speaking'}>{state}</button>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <div id="troko-panel-pomodoro" role="tabpanel" aria-labelledby="troko-tab-pomodoro" tabindex="0" hidden>
+      <p class="clock" data-troko-clock role="timer" aria-label="Tiempo restante">25:00</p>
+      <div class="controls">
+        <button type="button" data-troko-toggle>Iniciar</button>
+        <button type="button" data-troko-reset>Reiniciar</button>
+      </div>
+    </div>
+
+    <div id="troko-panel-today" role="tabpanel" aria-labelledby="troko-tab-today" tabindex="0" hidden>
+      <p class="count" data-troko-count role="status">3 abiertas · 0 hechas</p>
+      <ul class="items">
+        {tasks.map((task) => (
+          <li><label><input type="checkbox" data-troko-task />{task}</label></li>
+        ))}
+      </ul>
+    </div>
+
+    <div id="troko-panel-habits" role="tabpanel" aria-labelledby="troko-tab-habits" tabindex="0" hidden>
+      <ul class="items">
+        {habits.map((habit) => (
+          <li><label><input type="checkbox" />{habit}</label></li>
+        ))}
+      </ul>
+    </div>
+
+    <div id="troko-panel-reminders" role="tabpanel" aria-labelledby="troko-tab-reminders" tabindex="0" hidden>
+      <ul class="items">
+        {reminders.map(({ time, label }) => (
+          <li><time datetime={time}>{time}</time> · {label}</li>
+        ))}
+      </ul>
+    </div>
+  </div>
+
+  <div data-troko-controls hidden>
+    <div class="controls tabs" role="tablist" aria-label="Vistas de Troko">
+      {views.map(({ id, label }) => (
+        <button
+          type="button"
+          role="tab"
+          id={`troko-tab-${id}`}
+          data-troko-view={id}
+          aria-controls={`troko-panel-${id}`}
+          aria-selected={id === 'face'}
+          tabindex={id === 'face' ? 0 : -1}
+        >{label}</button>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  import { mountTrokoSimulator } from '../lib/troko-simulator';
+
+  document.querySelectorAll<HTMLElement>('[data-troko]').forEach(mountTrokoSimulator);
+</script>
+
+<style>
+  .troko {
+    display: grid;
+    gap: 0.5rem;
+    inline-size: min(100%, 16rem);
+    min-inline-size: 0;
+    padding: 0.4375rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+    font: 0.8125rem/1.4 var(--sans);
+  }
+
+  .troko-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+  }
+
+  h3 {
+    font: 600 0.875rem/1.4 var(--mono);
+  }
+
+  .badge {
+    padding: 0.15rem 0.35rem;
+    border-radius: 0.25rem;
+    background: var(--background);
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+
+  [data-view='face'][data-state='speaking'] .badge {
+    color: var(--secondary);
+  }
+
+  [data-view='face']:is([data-state='listening'], [data-state='thinking']) .badge {
+    color: var(--primary);
+  }
+
+  .screen {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    padding: 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: 0.375rem;
+    background: var(--background);
+  }
+
+  [role='tabpanel'] {
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  .face {
+    display: block;
+    inline-size: min(100%, 12rem);
+    margin-inline: auto;
+    fill: var(--primary);
+  }
+
+  .eyes path {
+    display: none;
+  }
+
+  [data-state='idle'] .idle,
+  [data-state='listening'] .listening,
+  [data-state='thinking'] .thinking,
+  [data-state='speaking'] .speaking {
+    display: initial;
+  }
+
+  .mouth {
+    fill: none;
+    stroke: var(--primary);
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem;
+  }
+
+  .states {
+    margin-block-start: 0.375rem;
+  }
+
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .tabs button {
+    grid-column: span 2;
+    overflow-wrap: anywhere;
+  }
+
+  .tabs button:nth-last-child(-n + 2) {
+    grid-column: span 3;
+  }
+
+  button {
+    min-block-size: 1.75rem;
+    padding: 0.15rem 0.375rem;
+    border: 1px solid var(--border);
+    border-radius: 0.25rem;
+    background: var(--background);
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  button:hover,
+  button:is([aria-selected='true'], [aria-pressed='true']) {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  button:focus-visible {
+    outline-offset: 1px;
+  }
+
+  .clock {
+    margin-block-end: 0.75rem;
+    text-align: center;
+    font: 600 2rem/1.2 var(--mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .count {
+    margin-block-end: 0.375rem;
+    color: var(--muted);
+  }
+
+  .items {
+    display: grid;
+    gap: 0.375rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-block-size: 1.5rem;
+    cursor: pointer;
+  }
+
+  input {
+    margin: 0;
+    accent-color: var(--primary);
+  }
+
+  time {
+    color: var(--primary);
+    font-family: var(--mono);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .eyes {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: blink 5s ease-in-out infinite;
+    }
+
+    [data-state='listening'] .eyes {
+      animation-duration: 7s;
+    }
+
+    [data-state='thinking'] .eyes {
+      animation-duration: 3.5s;
+    }
+  }
+
+  @keyframes blink {
+    0%, 93%, 100% { transform: scaleY(1); }
+    96% { transform: scaleY(0.12); }
+  }
+</style>
