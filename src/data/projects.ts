@@ -21,7 +21,7 @@ export const featuredProject = {
   version: 'v0.4.0',
   license: 'MIT',
   metrics: [
-    { value: 0, label: 'deps' },
+    { value: 0, label: 'dependencias externas en el núcleo' },
     { value: 368, label: 'pruebas' },
     { value: 7, label: 'Agent Skills' },
     { value: 4, label: 'proveedores' },
@@ -38,6 +38,7 @@ export const fallbackRepositories: readonly Repository[] = [
   {
     name: featuredProject.name,
     url: featuredProject.url,
+    description: 'Núcleo local-first en Python con validadores fail-closed, 7 Agent Skills y 368 pruebas.',
     language: featuredProject.language,
   },
   {

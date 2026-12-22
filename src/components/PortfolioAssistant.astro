@@ -1,0 +1,217 @@
+---
+const questions = [
+  '¿Qué es ia-personal v0.4.0?',
+  '¿Cómo funciona el bloqueo fail-closed?',
+  'Stack y credenciales',
+  '¿Cómo contactar a Eriberto?',
+];
+---
+
+<div class="assistant" data-portfolio-assistant hidden>
+  <button
+    type="button"
+    class="assistant__toggle"
+    data-assistant-toggle
+    aria-controls="portfolio-assistant-panel"
+    aria-expanded="false"
+  >
+    <svg viewBox="0 0 24 16" width="24" height="16" fill="currentColor" aria-hidden="true">
+      <rect x="1" y="1" width="22" height="14" rx="4" fill="none" stroke="currentColor" />
+      <rect x="6" y="5" width="3" height="6" rx="1" />
+      <rect x="15" y="5" width="3" height="6" rx="1" />
+    </svg>
+    <span data-assistant-label>Pregúntale a Troko</span>
+  </button>
+  <section
+    class="assistant__panel"
+    id="portfolio-assistant-panel"
+    aria-labelledby="portfolio-assistant-title"
+    data-assistant-panel
+    hidden
+  >
+    <header class="assistant__header">
+      <h2 id="portfolio-assistant-title">Troko · Guía local</h2>
+      <span class="assistant__badge">offline · $0</span>
+      <button type="button" class="assistant__close" data-assistant-close aria-label="Cerrar guía">×</button>
+    </header>
+    <div class="assistant__body">
+      <p>Soy Troko. Pregúntame por los proyectos, el stack o cómo contactar a Eriberto.</p>
+      <ul class="assistant__questions" aria-label="Consultas rápidas">
+        {questions.map((question) => <li><button type="button" data-assistant-question>{question}</button></li>)}
+      </ul>
+      <form data-assistant-form>
+        <label for="portfolio-assistant-question">Tu pregunta</label>
+        <div class="assistant__fields">
+          <input id="portfolio-assistant-question" type="text" maxlength="240" autocomplete="off"
+            data-assistant-input required />
+          <button type="submit">Preguntar</button>
+        </div>
+      </form>
+      <div class="assistant__result" role="group" aria-label="Respuesta de Troko" tabindex="-1">
+        <p data-assistant-answer role="status" aria-atomic="true"></p>
+        <div class="assistant__links" data-assistant-links></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  import { mountPortfolioAssistant } from '../lib/portfolio-assistant';
+
+  document.querySelectorAll<HTMLElement>('[data-portfolio-assistant]').forEach(mountPortfolioAssistant);
+</script>
+
+<style>
+  .assistant {
+    --assistant-toggle-height: 2.75rem;
+    max-inline-size: 44rem;
+    margin-block: 0 clamp(2rem, 5vw, 4rem);
+    font-size: 0.875rem;
+  }
+
+  .assistant button,
+  .assistant input {
+    min-block-size: var(--assistant-toggle-height);
+    padding: 0.35rem 0.65rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--background);
+    color: var(--text);
+    font: inherit;
+  }
+
+  .assistant button {
+    cursor: pointer;
+  }
+
+  .assistant button:hover,
+  .assistant button[aria-expanded='true'] {
+    border-color: var(--primary);
+  }
+
+  .assistant .assistant__toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    background: var(--surface);
+    font-family: var(--mono);
+    font-weight: 600;
+  }
+
+  .assistant__toggle svg {
+    flex: none;
+    color: var(--primary);
+  }
+
+  .assistant__panel {
+    margin-block-start: .7rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  .assistant__panel:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .assistant__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem 0.6rem;
+    padding: 0.5rem 0.75rem;
+    border-block-end: 1px solid var(--border);
+  }
+
+  .assistant__header h2,
+  .assistant__badge {
+    font: 600 0.875rem/1.4 var(--mono);
+  }
+
+  .assistant__badge {
+    padding: 0.15rem 0.45rem;
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    background: var(--background);
+    color: var(--secondary);
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+
+  .assistant .assistant__close {
+    min-inline-size: var(--assistant-toggle-height);
+    margin-inline-start: auto;
+    font-size: 1.25rem;
+    line-height: 1;
+  }
+
+  .assistant__body {
+    padding: 0.85rem;
+  }
+
+  .assistant__body > p {
+    color: var(--muted);
+  }
+
+  .assistant__questions,
+  .assistant__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.55rem;
+  }
+
+  .assistant__questions {
+    margin-block: 0.75rem 1rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .assistant__questions button {
+    border-radius: 1rem;
+    text-align: start;
+  }
+
+  .assistant__fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-block-start: 0.3rem;
+  }
+
+  .assistant__fields input {
+    flex: 1 1 9rem;
+    min-inline-size: 0;
+    font-size: 1rem;
+  }
+
+  .assistant__fields button {
+    color: var(--primary);
+    font-weight: 600;
+  }
+
+  .assistant__result:has(p:not(:empty)) {
+    margin-block-start: 0.85rem;
+    padding: 0.65rem 0.75rem;
+    border-inline-start: 2px solid var(--primary);
+    border-radius: var(--radius);
+    background: var(--background);
+  }
+
+  .assistant__links:not(:empty) {
+    margin-block-start: 0.4rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .assistant,
+    .assistant * {
+      scroll-behavior: auto;
+    }
+  }
+
+  @media print {
+    .assistant {
+      display: none;
+    }
+  }
+</style>

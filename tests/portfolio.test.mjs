@@ -4,6 +4,7 @@ import { registerHooks } from 'node:module';
 import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { mountHeroTerminal } from '../src/lib/hero-terminal.ts';
+import { answerPortfolioQuestion, mountPortfolioAssistant } from '../src/lib/portfolio-assistant.ts';
 import { mountTrokoSimulator } from '../src/lib/troko-simulator.ts';
 
 // Run after the Astro build: node --test tests/portfolio.test.mjs
@@ -38,7 +39,58 @@ test('el HTML entrega la ficha estática y los repositorios curados en orden', (
   assert.ok(list);
   const names = [...list.matchAll(/<h4><a [^>]+>([^<]+)</g)].map(([, name]) => name.trim());
   assert.deepEqual(names, ['ia-personal', 'Darklong15.github.io']);
+  assert.match(list, />ia-personal <.*?<\/h4>\s*<p>Núcleo local-first en Python con validadores fail-closed, 7 Agent Skills y 368 pruebas\.<\/p>/s);
   assert.ok(!list.includes('Asistente de IA local-first'));
+});
+
+const assistantQuestions = [
+  '¿Qué es ia-personal v0.4.0?',
+  '¿Cómo funciona el bloqueo fail-closed?',
+  'Stack y credenciales',
+  '¿Cómo contactar a Eriberto?',
+];
+
+test('ambas páginas incluyen la guía en el contenido y la activan con JavaScript', async () => {
+  const entry = await readFile(new URL('./bitacora/dogfooding-ia-personal-v0-4-0/index.html', index), 'utf8');
+  for (const page of [html, entry]) {
+    assert.match(page, /<div\b[^>]*\bdata-portfolio-assistant\s+hidden[\s>]/);
+    assert.match(page, /data-assistant-label[^>]*>Pregúntale a Troko<\/span>/);
+    assert.match(page, /aria-controls="portfolio-assistant-panel" aria-expanded="false"/);
+    assert.match(page, /id="portfolio-assistant-panel" aria-labelledby="portfolio-assistant-title"[^>]*\shidden[\s>]/);
+    assert.doesNotMatch(page, /id="portfolio-assistant-panel" role="dialog"/);
+    const chips = [...page.matchAll(/<button\b[^>]*data-assistant-question[^>]*>([^<]+)<\/button>/g)];
+    assert.deepEqual(chips.map(([, question]) => question), assistantQuestions);
+  }
+  assert.ok(scripts.some((content) => content.includes('[data-portfolio-assistant]')));
+});
+
+test('Troko responde de forma determinista en español e inglés con los enlaces públicos', () => {
+  const cases = [
+    [assistantQuestions[0], /368 pruebas/, 'https://github.com/Darklong15/ia-personal'],
+    [assistantQuestions[1], /superan la validación/, '/bitacora/dogfooding-ia-personal-v0-4-0/'],
+    [assistantQuestions[2], /Cisco CCNA/, '/#stack'],
+    [assistantQuestions[3], /por LinkedIn/, 'https://www.linkedin.com/in/eriberto-orozco-rosas-853858314'],
+    ['  ¿Qué es TROKO? ', /guía local/, '/#proyectos'],
+    ['How does fail closed work?', /superan la validación/, '/#proyectos'],
+    ['What technologies does he use?', /TypeScript/, '/#stack'],
+    ['CUCEI', /Universidad de Guadalajara/, '/#stack'],
+    ['Astro', /páginas estáticas/, '/#proyectos'],
+    ['GITHUB', /perfiles públicos/, 'https://github.com/Darklong15'],
+    ['LinkedIn', /perfiles públicos/, 'https://www.linkedin.com/in/eriberto-orozco-rosas-853858314'],
+    ['Who is Eriberto?', /Guadalajara/, 'https://github.com/Darklong15'],
+    ['bitácora', /entre sesiones/, '/bitacora/dogfooding-ia-personal-v0-4-0/'],
+  ];
+  for (const [question, pattern, url] of cases) {
+    const answer = answerPortfolioQuestion(question);
+    assert.deepEqual(answer, answerPortfolioQuestion(question));
+    assert.match(answer.text, pattern);
+    assert.ok(answer.links.some((link) => link.url === url));
+  }
+  assert.deepEqual(answerPortfolioQuestion('BITACORA'), answerPortfolioQuestion('bitácora'));
+  const unknown = answerPortfolioQuestion('<img src=x onerror=alert(1)>');
+  assert.deepEqual(unknown, answerPortfolioQuestion(''));
+  assert.match(unknown.text, /^Prueba con una consulta rápida/);
+  assert.equal(unknown.links, undefined);
 });
 
 test('la ficha conserva el diagrama de arquitectura con un marcador único', () => {
@@ -48,6 +100,23 @@ test('la ficha conserva el diagrama de arquitectura con un marcador único', () 
   assert.match(diagram, /<marker\b[^>]* id="troko-arrow"/);
   assert.ok(diagram.includes('marker-end="url(#troko-arrow)"'));
   assert.equal([...html.matchAll(/\sid="troko-arrow"/g)].length, 1);
+});
+
+test('el escenario de portada incluye cinco comandos y enlaza con el Pomodoro', () => {
+  const stage = html.match(/<section\b[^>]*\bdata-project-stage[ >].*?<\/section>/s)?.[0];
+  assert.ok(stage);
+  assert.match(stage, /Simulación interactiva/);
+  const tabs = [...stage.matchAll(/aria-controls="(scene-panel-[^"]+)" aria-selected="(true|false)"/g)];
+  assert.equal(tabs.length, 5);
+  for (const [, id, selected] of tabs) {
+    const panel = stage.match(new RegExp(`<div[^>]*id="${id}"[^>]*>`))?.[0];
+    assert.ok(panel);
+    assert.equal(/\shidden[\s>]/.test(panel), selected === 'false');
+  }
+  assert.deepEqual(tabs.filter(([, , selected]) => selected === 'true').map(([, id]) => id), ['scene-panel-doctor']);
+  assert.match(stage, /href="#vistas" data-stage-focus/);
+  assert.match(html, /id="troko-tab-pomodoro"/);
+  assert.ok(scripts.some((content) => content.includes('[data-project-stage]')));
 });
 
 const terminalCommands = [
@@ -126,11 +195,79 @@ test('la ficha renderiza las cinco vistas de Troko y el rostro speaking como vis
 function interactiveElement(properties = {}, initialAttributes = {}) {
   const attributes = new Map(Object.entries(initialAttributes));
   return Object.assign(new EventTarget(), {
+    focused: false,
     getAttribute: (name) => attributes.get(name),
     setAttribute: (name, value) => attributes.set(name, value),
     focus() { this.focused = true; },
   }, properties);
 }
+
+test('el widget abre y cierra desde ambos botones y Escape, y gestiona el foco y las respuestas', () => {
+  const ownerDocument = Object.assign(new EventTarget(), { createElement: () => interactiveElement() });
+  const trigger = interactiveElement({}, { 'aria-expanded': 'false' });
+  const label = interactiveElement({ textContent: 'Pregúntale a Troko' });
+  const panel = interactiveElement({ hidden: true });
+  const close = interactiveElement();
+  const form = interactiveElement();
+  const input = { value: 'Astro' };
+  const result = interactiveElement();
+  const response = { parentElement: result };
+  const links = { replaceChildren: (...children) => { links.children = children; } };
+  const chips = assistantQuestions.map((textContent) => interactiveElement({ textContent }));
+  const elements = { toggle: trigger, label, panel, close, form, input, answer: response, links };
+  const root = {
+    ownerDocument,
+    hidden: true,
+    querySelector: (selector) => elements[selector.slice('[data-assistant-'.length, -1)],
+    querySelectorAll: () => chips,
+  };
+  mountPortfolioAssistant(root);
+  assert.equal(root.hidden, false);
+  assert.equal(panel.hidden, true);
+  assert.equal(close.focused, false);
+
+  const click = () => new Event('click');
+  trigger.dispatchEvent(click());
+  assert.equal(panel.hidden, false);
+  assert.equal(trigger.getAttribute('aria-expanded'), 'true');
+  assert.equal(label.textContent, 'Cerrar');
+  assert.equal(close.focused, true);
+
+  chips[3].dispatchEvent(click());
+  assert.match(response.textContent, /por LinkedIn/);
+  assert.equal(links.children[0].textContent, 'LinkedIn');
+  assert.match(links.children[0].href, /^https:\/\/www\.linkedin\.com\//);
+  assert.equal(result.focused, true);
+  const submit = new Event('submit', { cancelable: true });
+  form.dispatchEvent(submit);
+  assert.equal(submit.defaultPrevented, true);
+  assert.match(response.textContent, /páginas estáticas/);
+  assert.deepEqual(links.children.map(({ href }) => href), ['/#proyectos']);
+
+  function assertClosed() {
+    assert.equal(panel.hidden, true);
+    assert.equal(trigger.getAttribute('aria-expanded'), 'false');
+    assert.equal(label.textContent, 'Pregúntale a Troko');
+    assert.equal(trigger.focused, true);
+    trigger.focused = false;
+  }
+
+  const escape = () => Object.assign(new Event('keydown', { cancelable: true }), { key: 'Escape' });
+  const keydown = escape();
+  ownerDocument.dispatchEvent(keydown);
+  assert.equal(keydown.defaultPrevented, true);
+  assertClosed();
+  const closedKeydown = escape();
+  ownerDocument.dispatchEvent(closedKeydown);
+  assert.equal(closedKeydown.defaultPrevented, false);
+
+  trigger.dispatchEvent(click());
+  close.dispatchEvent(click());
+  assertClosed();
+  trigger.dispatchEvent(click());
+  trigger.dispatchEvent(click());
+  assertClosed();
+});
 
 test('la terminal cambia de comando con clic, flechas, Inicio y Fin', () => {
   const panels = terminalCommands.map(([id], index) => interactiveElement({
@@ -312,6 +449,7 @@ test('el filtro descarta las prácticas con o sin separador, el perfil y P8', as
   const { repositories, source } = await getPublicRepositories();
   assert.equal(source, 'github');
   assert.deepEqual(repositories.map(({ name }) => name), ['ia-personal', 'Darklong15.github.io']);
+  assert.match(repositories[0].description, /Núcleo local-first en Python/);
 });
 
 async function runClient(fetchResponse, { timesOut = false } = {}) {
