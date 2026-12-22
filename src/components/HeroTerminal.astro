@@ -1,0 +1,225 @@
+---
+import { featuredProject } from '../data/projects';
+
+const commands = [
+  {
+    id: 'doctor',
+    label: 'doctor',
+    command: 'doctor',
+    lines: [
+      { text: 'core: Python 3.11+ (0 external deps)' },
+      { text: 'tests: 368 passing (CI 3.11/3.12/3.13)' },
+      { text: 'catalog: 7 Agent Skills · 4 providers' },
+      { text: 'network: loopback 127.0.0.1 · audit ledger v2 OK', tone: 'ok' },
+    ],
+  },
+  {
+    id: 'orchestrate',
+    label: 'orchestrate --branch main',
+    command: 'orchestrate-run --branch main',
+    lines: [
+      { text: 'STATUS: BLOCKED (FAIL-CLOSED)', tone: 'blocked' },
+      { text: 'gate 1/5 branch: rejected — main is protected' },
+      { text: 'policy: remote & destructive actions require HMAC-SHA-256' },
+      { text: 'audit: sanitized event logged (no secrets persisted)' },
+    ],
+  },
+  {
+    id: 'brief',
+    label: 'brief',
+    command: 'brief --workspace portfolio-web',
+    lines: [
+      { text: 'workspace: portfolio-web (public · local $0)' },
+      { text: 'status: Astro + TS + GitHub Pages' },
+      { text: 'next action: verify live Troko 240x240 & open PR' },
+      { text: 'mode: read-only · zero cloud leak' },
+    ],
+  },
+];
+---
+
+<section class="terminal" data-hero-terminal aria-labelledby="hero-terminal-title">
+  <header class="terminal__header">
+    <span class="terminal__indicators" aria-hidden="true"><i></i><i></i><i></i></span>
+    <h2 id="hero-terminal-title" lang="en"><span>&gt;_</span> ia-personal · governed runtime</h2>
+  </header>
+
+  <div class="terminal__tabs" data-terminal-tabs role="tablist" aria-label="Comandos de ia-personal" hidden>
+    {commands.map(({ id, label }) => (
+      <button
+        type="button"
+        role="tab"
+        id={`terminal-tab-${id}`}
+        aria-controls={`terminal-panel-${id}`}
+        aria-selected={id === 'doctor'}
+        tabindex={id === 'doctor' ? 0 : -1}
+      >{label}</button>
+    ))}
+  </div>
+
+  {commands.map(({ id, command, lines }) => (
+    <div
+      class="terminal__output"
+      id={`terminal-panel-${id}`}
+      role="tabpanel"
+      aria-labelledby={`terminal-tab-${id}`}
+      tabindex="0"
+      lang="en"
+      hidden={id !== 'doctor'}
+    >
+      <p class="terminal__command">
+        <span aria-hidden="true">$</span> <code>python -m ai_workspace.cli {command}</code>
+      </p>
+      {lines.map(({ text, tone }) => <p class:list={[tone && `terminal__line--${tone}`]}>{text}</p>)}
+    </div>
+  ))}
+
+  <footer class="terminal__footer">
+    <ul class="terminal__metrics" aria-label="Proyecto en cifras">
+      <li>{featuredProject.version}</li>
+      <li lang="en">368 tests passing</li>
+      <li lang="en">0 external deps</li>
+    </ul>
+  </footer>
+</section>
+
+<script>
+  import { mountHeroTerminal } from '../lib/hero-terminal';
+
+  document.querySelectorAll<HTMLElement>('[data-hero-terminal]').forEach(mountHeroTerminal);
+</script>
+
+<style>
+  .terminal {
+    --terminal-inset: clamp(0.85rem, 2vw, 1.15rem);
+    min-inline-size: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    font: 0.8125rem/1.55 var(--mono);
+  }
+
+  .terminal__header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.8rem var(--terminal-inset);
+    border-block-end: 1px solid var(--border);
+  }
+
+  .terminal__header h2 {
+    font: 600 0.8125rem/1.4 var(--mono);
+    overflow-wrap: anywhere;
+  }
+
+  .terminal__indicators {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  .terminal__indicators i {
+    inline-size: 0.36rem;
+    block-size: 0.36rem;
+    border-radius: 50%;
+    background: var(--border);
+  }
+
+  .terminal__indicators i:first-child {
+    background: var(--muted);
+  }
+
+  .terminal__header h2 span,
+  .terminal__command span {
+    color: var(--primary);
+  }
+
+  .terminal__tabs:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding: 0.65rem var(--terminal-inset);
+    border-block-end: 1px solid var(--border);
+  }
+
+  .terminal__tabs button {
+    min-block-size: 2.25rem;
+    padding: 0.25rem 0.55rem;
+    border: 1px solid var(--border);
+    border-radius: 0.3rem;
+    background: var(--background);
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .terminal__tabs button:hover,
+  .terminal__tabs button[aria-selected='true'] {
+    border-color: var(--primary);
+  }
+
+  .terminal__tabs button[aria-selected='true'] {
+    background: var(--primary);
+    color: var(--background);
+    font-weight: 600;
+  }
+
+  .terminal__output {
+    padding: 1rem var(--terminal-inset);
+    background: var(--background);
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+
+  .terminal__output:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .terminal__output p + p {
+    margin-block-start: 0.2rem;
+  }
+
+  .terminal__command {
+    margin-block-end: 0.65rem;
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .terminal__command code {
+    font: inherit;
+  }
+
+  .terminal__line--ok {
+    color: var(--secondary);
+  }
+
+  .terminal__line--blocked {
+    padding-inline-start: 0.5rem;
+    border-inline-start: 2px solid var(--primary);
+    background: var(--surface);
+    color: var(--text);
+    font-weight: 700;
+  }
+
+  .terminal__footer {
+    padding: 0.65rem var(--terminal-inset);
+    border-block-start: 1px solid var(--border);
+  }
+
+  .terminal__metrics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    padding: 0;
+    list-style: none;
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .terminal__metrics li {
+    padding: 0.125rem 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    background: var(--background);
+    color: var(--muted);
+  }
+</style>
